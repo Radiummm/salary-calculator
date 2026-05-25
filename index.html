@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工资计算器 - 潜江店</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f2f7;
+    --bg2: #e8ebf2;
+    --card: #ffffff;
+    --card-hover: #f8f9fc;
+    --border: rgba(0,0,0,0.06);
+    --border-light: rgba(0,0,0,0.1);
+    --text: #1a1d2e;
+    --text2: #6b7194;
+    --text3: #a0a5bd;
+    --amber: #e67e22;
+    --amber-dim: rgba(230,126,34,0.08);
+    --teal: #0d9488;
+    --teal-dim: rgba(13,148,136,0.08);
+    --rose: #e11d48;
+    --rose-dim: rgba(225,29,72,0.06);
+    --blue: #4f46e5;
+    --blue-dim: rgba(79,70,229,0.06);
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+    --glass: rgba(255,255,255,0.85);
+    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% -20%, rgba(79,70,229,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(230,126,34,0.04) 0%, transparent 50%);
+  }
+
+  .container { max-width: 1500px; margin: 0 auto; }
+
+  /* ── Header ── */
+  header {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    animation: slideDown 0.5s ease-out;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--blue), var(--amber), var(--teal));
+    opacity: 0.8;
+  }
+  header h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #1a1d2e 0%, #4f46e5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .month-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .month-row label {
+    font-size: 13px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .month-row select, .month-row input[type=number] {
+    padding: 8px 14px;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    background: var(--card);
+    color: var(--text);
+    outline: none;
+    transition: border-color var(--transition);
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .month-row select {
+    padding-right: 28px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236b7194'%3E%3Cpath d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+  }
+  .month-row select:focus, .month-row input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px var(--blue-dim);
+  }
+  .month-row input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: var(--amber);
+    cursor: pointer;
+  }
+
+  .info-tags { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--blue-dim);
+    color: #4338ca;
+    border: 1px solid rgba(79,70,229,0.15);
+    white-space: nowrap;
+    transition: transform var(--transition);
+  }
+  .tag:hover { transform: translateY(-1px); }
+  .tag.holiday {
+    background: var(--amber-dim);
+    color: var(--amber);
+    border-color: rgba(245,166,35,0.2);
+  }
+
+  /* ── Toolbar ── */
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    align-items: center;
+    animation: slideDown 0.5s ease-out 0.1s both;
+  }
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    transition: all var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.1);
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+  .btn:hover::after { opacity: 1; }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blue), #818cf8);
+    color: #fff;
+    box-shadow: 0 2px 12px rgba(99,102,241,0.3);
+  }
+  .btn-primary:hover { box-shadow: 0 4px 20px rgba(99,102,241,0.4); transform: translateY(-1px); }
+  .btn-outline {
+    background: transparent;
+    color: var(--text2);
+    border: 1px solid var(--border-light);
+  }
+  .btn-outline:hover { border-color: var(--blue); color: var(--text); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text3);
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+  .btn-ghost:hover { color: var(--text2); background: #f0f2f7; }
+
+  /* ── Table ── */
+  .table-wrap {
+    overflow-x: auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    animation: slideDown 0.5s ease-out 0.2s both;
+  }
+  .table-wrap::-webkit-scrollbar { height: 6px; }
+  .table-wrap::-webkit-scrollbar-track { background: var(--bg2); }
+  .table-wrap::-webkit-scrollbar-thumb { background: var(--text3); border-radius: 3px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 10px; text-align: center; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th {
+    background: #f5f6fa;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text2);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  th.required::after { content: "●"; color: var(--amber); margin-left: 4px; font-size: 8px; vertical-align: super; }
+
+  tbody tr {
+    transition: background var(--transition);
+  }
+  tbody tr:nth-child(4n+1):not(.detail-row) { background: rgba(255,255,255,0.01); }
+  tbody tr:hover:not(.detail-row) { background: var(--card-hover); }
+
+  td input, td select {
+    padding: 7px 8px;
+    border: 1px solid var(--border-light);
+    border-radius: 6px;
+    font-size: 13px;
+    text-align: center;
+    background: #f8f9fc;
+    color: var(--text);
+    outline: none;
+    font-family: inherit;
+    transition: all var(--transition);
+  }
+  td input:focus, td select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px var(--blue-dim);
+  }
+  td input.name { min-width: 64px; text-align: left; }
+  td input.num { width: 68px; }
+  td input.days { width: 56px; }
+  td .auto { color: var(--text2); font-variant-numeric: tabular-nums; }
+  td .result {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.3px;
+  }
+  /* PLACEHOLDER_STYLES_2 */
+
+  .expand-btn {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--text3);
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    transition: all var(--transition);
+    user-select: none;
+    background: transparent;
+  }
+  .expand-btn:hover { background: var(--blue-dim); color: var(--blue); }
+  .expand-btn.open { transform: rotate(90deg); color: var(--blue); background: var(--blue-dim); }
+
+  /* ── Detail Row ── */
+  tr.detail-row td {
+    padding: 16px 12px 20px 12px;
+    background: #f5f6fa;
+    border-bottom: 2px solid var(--border-light);
+  }
+  .detail-wrap { display: flex; gap: 36px; flex-wrap: wrap; align-items: flex-start; }
+  .detail-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .detail-group .group-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    min-width: 32px;
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+  .detail-group.add .group-label { color: var(--teal); background: var(--teal-dim); }
+  .detail-group.deduct .group-label { color: var(--rose); background: var(--rose-dim); }
+
+  .detail-item { display: flex; align-items: center; gap: 4px; }
+  .detail-item label { font-size: 11px; color: var(--text3); cursor: pointer; transition: color var(--transition); }
+  .detail-item:hover label { color: var(--text2); }
+  .detail-item input {
+    width: 60px;
+    padding: 5px 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    text-align: center;
+    background: var(--card);
+    color: var(--text);
+    outline: none;
+    font-family: inherit;
+    transition: all var(--transition);
+  }
+  .detail-item input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-dim); }
+  .detail-item input.has-val { border-color: var(--blue); background: var(--blue-dim); }
+  .detail-group.add .has-val { border-color: var(--teal); background: var(--teal-dim); color: var(--teal); font-weight: 600; }
+  .detail-group.deduct .has-val { border-color: var(--rose); background: var(--rose-dim); color: var(--rose); font-weight: 600; }
+
+  /* ── Summary ── */
+  .summary-row td {
+    font-weight: 700;
+    background: #f5f6fa;
+    border-top: 2px solid var(--border-light);
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  /* ── Misc ── */
+  .drag-handle { cursor: grab; color: var(--text3); user-select: none; transition: color var(--transition); }
+  .drag-handle:hover { color: var(--text2); }
+  .delete-row {
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    transition: all var(--transition);
+    width: 24px; height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+  }
+  .delete-row:hover { color: var(--rose); background: var(--rose-dim); }
+
+  .add-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    margin: 1px;
+    transition: transform var(--transition);
+  }
+  .add-tag:hover { transform: scale(1.05); }
+  .add-tag.add { background: var(--teal-dim); color: var(--teal); }
+  .add-tag.deduct { background: var(--rose-dim); color: var(--rose); }
+
+  /* ── Animations ── */
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    body { padding: 10px; }
+    header { padding: 16px; }
+    th, td { padding: 6px 4px; font-size: 11px; }
+    .detail-wrap { gap: 14px; }
+    .toolbar { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>潜江店工资计算器</h1>
+  <div class="month-row">
+    <label>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      月份
+    </label>
+    <select id="yearSelect"></select>
+    <select id="monthSelect"></select>
+    <label style="margin-left:16px">
+      <input type="checkbox" id="holidayCheck"> 有法定节假日（公休3天）
+    </label>
+  </div>
+  <div class="info-tags" id="infoTags"></div>
+</header>
+
+<div class="toolbar">
+  <button class="btn btn-primary" onclick="addRow()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-2px;margin-right:4px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    添加员工
+  </button>
+  <button class="btn btn-outline" onclick="batchAdd()">批量添加</button>
+  <button class="btn btn-outline" onclick="exportCSV()">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    导出 CSV
+  </button>
+  <button class="btn btn-ghost" onclick="expandAll()">展开全部</button>
+  <button class="btn btn-ghost" onclick="collapseAll()">收起全部</button>
+  <span style="font-size:12px;color:var(--text3);margin-left:auto;font-variant-numeric:tabular-nums;" id="rowCount"></span>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:22px"></th>
+        <th style="width:26px"></th>
+        <th class="required">姓名</th>
+        <th>岗位</th>
+        <th>基本工资</th>
+        <th class="required">满勤工资</th>
+        <th class="required">出勤天数</th>
+        <th>社保补贴</th>
+        <th>出勤工资</th>
+        <th>全勤奖</th>
+        <th>加项合计</th>
+        <th>扣项合计</th>
+        <th>应付工资</th>
+        <th style="width:30px"></th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+    <tfoot id="tableFoot"></tfoot>
+  </table>
+</div>
+
+</div>
+<!-- PLACEHOLDER_SCRIPT -->
+<script>
+let employees = [];
+let expandedRows = new Set();
+const DEFAULT_BASE_MAP = { '收银员':1970, '收银领班':1650, '财务':1970, '大堂':1970, '大堂领班':1650, '菜台':1970, '菜台领班':1650, '灶头':1970, '主灶':1650, '凉菜':1970, '切配':1970, '蒸饭':1970, '蒸菜':1970, '洗涤':1970, '洗涤领班':1650, '主管':1650, '副理':1650, '厨师长':1650, '外卖员':1650, '机动':1650, '加工中心':1650, '外档':1650, '店经理':1650 };
+const BASE_DEFAULT = 1970;
+
+function daysInMonth(y, m) { return new Date(y, m, 0).getDate(); }
+function isHolidayMonth(y, m) {
+  const h = { '2026-1':1,'2026-2':1,'2026-4':1,'2026-5':1,'2026-6':1,'2026-9':1,'2026-10':1,'2027-1':1,'2027-2':1,'2027-4':1,'2027-5':1,'2027-6':1,'2027-9':1,'2027-10':1 };
+  return !!h[`${y}-${m}`];
+}
+function getMonthInfo() {
+  const y = +document.getElementById('yearSelect').value;
+  const m = +document.getElementById('monthSelect').value;
+  const totalDays = daysInMonth(y, m);
+  const hasHoliday = document.getElementById('holidayCheck').checked;
+  const restDays = hasHoliday ? 3 : 2;
+  const fullDays = totalDays - restDays;
+  return { y, m, totalDays, restDays, fullDays };
+}
+function updateInfoTags() {
+  const info = getMonthInfo();
+  document.getElementById('infoTags').innerHTML = [
+    `<span class="tag">${info.y}年${info.m}月</span>`,
+    `<span class="tag">本月${info.totalDays}天</span>`,
+    `<span class="tag">公休${info.restDays}天</span>`,
+    `<span class="tag">应上${info.fullDays}天</span>`,
+    info.restDays===3?`<span class="tag holiday">含法定节假日</span>`:''
+  ].join('');
+}
+
+function initSelectors() {
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth()+1;
+  const ys = document.getElementById('yearSelect');
+  for (let i=y-2; i<=y+1; i++) { const o=document.createElement('option'); o.value=i; o.textContent=i+'年'; if(i===y)o.selected=true; ys.appendChild(o); }
+  const ms = document.getElementById('monthSelect');
+  for (let i=1; i<=12; i++) { const o=document.createElement('option'); o.value=i; o.textContent=i+'月'; if(i===m)o.selected=true; ms.appendChild(o); }
+  document.getElementById('holidayCheck').checked = isHolidayMonth(y, m);
+}
+
+function calcEmployee(emp, info) {
+  const socialSubsidy = emp.fullSalary - emp.baseSalary;
+  const attendPay = emp.days >= info.fullDays ? emp.fullSalary : Math.round(emp.fullSalary / 30 * emp.days * 100) / 100;
+  const fullBonus = emp.days >= info.fullDays ? 100 : 0;
+  const totalAdd = (emp.addHighTemp||0)+(emp.addExam||0)+(emp.addMorning||0)+(emp.addNoon||0)+(emp.addReward||0)+(emp.addOvertime||0)+(emp.addPhone||0);
+  const totalDeduct = (emp.deductWater||0)+(emp.deductLate||0)+(emp.deductLeave||0)+(emp.deductOther||0);
+  const final = attendPay + fullBonus + totalAdd - totalDeduct;
+  return { socialSubsidy, attendPay, fullBonus, totalAdd, totalDeduct, final: Math.round(final*100)/100 };
+}
+
+function renderTable() {
+  const info = getMonthInfo();
+  const tbody = document.getElementById('tableBody');
+  let html = '', totalFinal = 0;
+
+  employees.forEach((emp, i) => {
+    const r = calcEmployee(emp, info);
+    totalFinal += r.final;
+    const open = expandedRows.has(i);
+
+    const addTags = [];
+    if (emp.addHighTemp) addTags.push('高温'+emp.addHighTemp);
+    if (emp.addExam) addTags.push('考核'+emp.addExam);
+    if (emp.addMorning) addTags.push('早班'+emp.addMorning);
+    if (emp.addNoon) addTags.push('中班'+emp.addNoon);
+    if (emp.addReward) addTags.push('奖单'+emp.addReward);
+    if (emp.addOvertime) addTags.push('加班'+emp.addOvertime);
+    if (emp.addPhone) addTags.push('话费'+emp.addPhone);
+    const addHtml = addTags.length ? addTags.map(t=>`<span class="add-tag add">${esc(t)}</span>`).join('') : '<span style="color:var(--text3)">—</span>';
+
+    const deductTags = [];
+    if (emp.deductWater) deductTags.push('水电'+emp.deductWater);
+    if (emp.deductLate) deductTags.push('迟到'+emp.deductLate);
+    if (emp.deductLeave) deductTags.push('早退'+emp.deductLeave);
+    if (emp.deductOther) deductTags.push('其他'+emp.deductOther);
+    const deductHtml = deductTags.length ? deductTags.map(t=>`<span class="add-tag deduct">${esc(t)}</span>`).join('') : '<span style="color:var(--text3)">—</span>';
+
+    html += `
+    <tr>
+      <td class="drag-handle" draggable="true" ondragstart="dragStart(event,${i})" ondragover="dragOver(event)" ondrop="drop(event,${i})">⋮⋮</td>
+      <td><span class="expand-btn ${open?'open':''}" onclick="toggleExpand(${i})">▶</span></td>
+      <td><input class="name" value="${esc(emp.name)}" onchange="updateEmp(${i},'name',this.value)" placeholder="姓名"></td>
+      <td><input list="positions" value="${esc(emp.position)}" onchange="onPositionChange(${i},this.value)" placeholder="岗位" style="width:72px"></td>
+      <td><input class="num" type="number" value="${emp.baseSalary}" onchange="updateEmp(${i},'baseSalary',+this.value)" step="10"></td>
+      <td><input class="num" type="number" value="${emp.fullSalary}" onchange="updateEmp(${i},'fullSalary',+this.value)" step="10"></td>
+      <td><input class="days" type="number" value="${emp.days}" onchange="updateEmp(${i},'days',+this.value)" step="0.5" min="0" max="${info.totalDays}"></td>
+      <td class="auto">${r.socialSubsidy}</td>
+      <td class="auto">${r.attendPay.toFixed(0)}</td>
+      <td class="auto" style="color:${r.fullBonus?'var(--teal)':'var(--text3)'}">${r.fullBonus}</td>
+      <td>${addHtml}</td>
+      <td>${deductHtml}</td>
+      <td class="result" style="color:${r.final<0?'var(--rose)':'var(--amber)'}">¥${r.final.toFixed(0)}</td>
+      <td><span class="delete-row" onclick="deleteRow(${i})" title="删除">×</span></td>
+    </tr>`;
+
+    if (open) {
+      html += `
+    <tr class="detail-row">
+      <td colspan="2"></td>
+      <td colspan="12">
+        <div class="detail-wrap">
+          <div class="detail-group add">
+            <span class="group-label">加项</span>
+            <div class="detail-item"><label>高温费</label><input type="number" value="${emp.addHighTemp||''}" onchange="updateEmp(${i},'addHighTemp',+this.value)" placeholder="0" class="${emp.addHighTemp?'has-val':''}"></div>
+            <div class="detail-item"><label>考核奖</label><input type="number" value="${emp.addExam||''}" onchange="updateEmp(${i},'addExam',+this.value)" placeholder="200" class="${emp.addExam?'has-val':''}"></div>
+            <div class="detail-item"><label>早班费</label><input type="number" value="${emp.addMorning||''}" onchange="updateEmp(${i},'addMorning',+this.value)" placeholder="0" class="${emp.addMorning?'has-val':''}"></div>
+            <div class="detail-item"><label>中班费</label><input type="number" value="${emp.addNoon||''}" onchange="updateEmp(${i},'addNoon',+this.value)" placeholder="0" class="${emp.addNoon?'has-val':''}"></div>
+            <div class="detail-item"><label>奖单</label><input type="number" value="${emp.addReward||''}" onchange="updateEmp(${i},'addReward',+this.value)" placeholder="0" class="${emp.addReward?'has-val':''}"></div>
+            <div class="detail-item"><label>加班费</label><input type="number" value="${emp.addOvertime||''}" onchange="updateEmp(${i},'addOvertime',+this.value)" placeholder="0" class="${emp.addOvertime?'has-val':''}"></div>
+            <div class="detail-item"><label>话费补贴</label><input type="number" value="${emp.addPhone||''}" onchange="updateEmp(${i},'addPhone',+this.value)" placeholder="0" class="${emp.addPhone?'has-val':''}"></div>
+          </div>
+          <div class="detail-group deduct">
+            <span class="group-label">扣项</span>
+            <div class="detail-item"><label>水电费</label><input type="number" value="${emp.deductWater||''}" onchange="updateEmp(${i},'deductWater',+this.value)" placeholder="0" class="${emp.deductWater?'has-val':''}"></div>
+            <div class="detail-item"><label>迟到(分)</label><input type="number" value="${emp.deductLate||''}" onchange="updateEmpMin(${i},'deductLate',this.value)" placeholder="0" class="${emp.deductLate?'has-val':''}"></div>
+            <div class="detail-item"><label>早退(分)</label><input type="number" value="${emp.deductLeave||''}" onchange="updateEmpMin(${i},'deductLeave',this.value)" placeholder="0" class="${emp.deductLeave?'has-val':''}"></div>
+            <div class="detail-item"><label>其他扣款</label><input type="number" value="${emp.deductOther||''}" onchange="updateEmp(${i},'deductOther',+this.value)" placeholder="0" class="${emp.deductOther?'has-val':''}"></div>
+          </div>
+        </div>
+      </td>
+    </tr>`;
+    }
+  });
+
+  tbody.innerHTML = html;
+
+  document.getElementById('tableFoot').innerHTML = `
+    <tr class="summary-row">
+      <td colspan="2"></td>
+      <td colspan="4" style="text-align:right;color:var(--text2)">合计（${employees.length}人）</td>
+      <td>${employees.reduce((s,e)=>s+(+e.days||0),0).toFixed(1)}</td>
+      <td>${employees.reduce((s,e)=>s+(e.fullSalary-e.baseSalary),0)}</td>
+      <td>${employees.reduce((s,e)=>s+calcEmployee(e,info).attendPay,0).toFixed(0)}</td>
+      <td style="color:var(--teal)">${employees.reduce((s,e)=>s+calcEmployee(e,info).fullBonus,0)}</td>
+      <td style="color:var(--teal)">${employees.reduce((s,e)=>s+calcEmployee(e,info).totalAdd,0)}</td>
+      <td style="color:var(--rose)">${employees.reduce((s,e)=>s+calcEmployee(e,info).totalDeduct,0)}</td>
+      <td class="result" style="color:var(--amber);font-size:16px">¥${totalFinal.toFixed(0)}</td>
+      <td></td>
+    </tr>`;
+
+  document.getElementById('rowCount').textContent = `共 ${employees.length} 人`;
+}
+
+function toggleExpand(i) {
+  if (expandedRows.has(i)) expandedRows.delete(i); else expandedRows.add(i);
+  renderTable();
+}
+function expandAll() { employees.forEach((_,i)=>expandedRows.add(i)); renderTable(); }
+function collapseAll() { expandedRows.clear(); renderTable(); }
+
+function esc(s) { return (s+'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+function createEmployee(name, position, fullSalary, days) {
+  return {
+    name:name||'', position:position||'',
+    baseSalary: DEFAULT_BASE_MAP[position]||BASE_DEFAULT,
+    fullSalary:fullSalary||0, days:days||0,
+    addHighTemp:0, addExam:0, addMorning:0, addNoon:0, addReward:0, addOvertime:0, addPhone:0,
+    deductWater:0, deductLate:0, deductLeave:0, deductOther:0,
+  };
+}
+function updateEmp(i, key, val) { employees[i][key] = val; saveData(); renderTable(); }
+function updateEmpMin(i, key, val) { employees[i][key] = val ? parseInt(val) : 0; saveData(); renderTable(); }
+function onPositionChange(i, pos) {
+  employees[i].position = pos;
+  const def = DEFAULT_BASE_MAP[pos]||BASE_DEFAULT;
+  if (employees[i].baseSalary===BASE_DEFAULT||employees[i].baseSalary===0||Object.values(DEFAULT_BASE_MAP).includes(employees[i].baseSalary)) employees[i].baseSalary = def;
+  saveData(); renderTable();
+}
+function addRow() { employees.push(createEmployee('','',0,0)); saveData(); renderTable(); }
+function deleteRow(i) { expandedRows.delete(i); employees.splice(i,1); saveData(); renderTable(); }
+
+let dragIdx = null;
+function dragStart(e, i) { dragIdx = i; }
+function dragOver(e) { e.preventDefault(); }
+function drop(e, i) {
+  e.preventDefault();
+  if (dragIdx!==null && dragIdx!==i) {
+    const item = employees.splice(dragIdx, 1)[0];
+    employees.splice(i, 0, item);
+    const newExpanded = new Set();
+    expandedRows.forEach(idx => {
+      if (idx===dragIdx) newExpanded.add(i);
+      else if (idx>=i && idx<dragIdx) newExpanded.add(idx+1);
+      else if (idx<=i && idx>dragIdx) newExpanded.add(idx-1);
+      else newExpanded.add(idx);
+    });
+    expandedRows = newExpanded;
+    saveData(); renderTable();
+  }
+  dragIdx = null;
+}
+
+function batchAdd() {
+  const names = prompt('请输入员工姓名，逗号或换行分隔：');
+  if (!names) return;
+  names.split(/[,\n，]+/).map(s=>s.trim()).filter(Boolean).forEach(n=>employees.push(createEmployee(n,'',0,0)));
+  saveData(); renderTable();
+}
+
+function exportCSV() {
+  const info = getMonthInfo();
+  const header = ['序号','姓名','岗位','基本工资','满勤工资','社保补贴','出勤天数','出勤工资','全勤奖','高温费','考核奖','早班费','中班费','奖单','加班费','话费补贴','水电费','迟到扣款','早退扣款','其他扣款','应付工资'];
+  const rows = employees.map((e,i)=>{
+    const r=calcEmployee(e,info);
+    return [i+1,e.name,e.position,e.baseSalary,e.fullSalary,r.socialSubsidy,e.days,r.attendPay,r.fullBonus,e.addHighTemp||0,e.addExam||0,e.addMorning||0,e.addNoon||0,e.addReward||0,e.addOvertime||0,e.addPhone||0,e.deductWater||0,e.deductLate||0,e.deductLeave||0,e.deductOther||0,r.final];
+  });
+  const csv = [header,...rows].map(r=>r.join(',')).join('\n');
+  const blob = new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`工资_${info.y}年${info.m}月.csv`; a.click();
+}
+
+document.addEventListener('keydown', function(e) {
+  if ((e.ctrlKey||e.metaKey) && e.key==='Enter') addRow();
+  if ((e.ctrlKey||e.metaKey) && e.key==='s') { e.preventDefault(); exportCSV(); }
+});
+
+initSelectors();
+updateInfoTags();
+
+function saveData() {
+  const key = `salary_${getMonthInfo().y}_${getMonthInfo().m}`;
+  localStorage.setItem(key, JSON.stringify(employees));
+}
+function loadData() {
+  const key = `salary_${getMonthInfo().y}_${getMonthInfo().m}`;
+  const saved = localStorage.getItem(key);
+  if (saved) {
+    try { employees = JSON.parse(saved); } catch(e) { employees = []; }
+  } else {
+    employees = [];
+  }
+}
+
+loadData();
+renderTable();
+
+document.getElementById('yearSelect').addEventListener('change', ()=>{updateInfoTags(); loadData(); renderTable();});
+document.getElementById('monthSelect').addEventListener('change', ()=>{
+  const info=getMonthInfo();
+  document.getElementById('holidayCheck').checked=isHolidayMonth(info.y,info.m);
+  updateInfoTags(); loadData(); renderTable();
+});
+document.getElementById('holidayCheck').addEventListener('change', ()=>{updateInfoTags();renderTable();});
+
+const posList = ['收银员','收银领班','财务','大堂','大堂领班','菜台','菜台领班','灶头','主灶','凉菜','切配','蒸饭','蒸菜','洗涤','洗涤领班','主管','副理','厨师长','外卖员','机动','加工中心','外档','店经理'];
+const dl=document.createElement('datalist'); dl.id='positions';
+posList.forEach(p=>{const o=document.createElement('option');o.value=p;dl.appendChild(o);});
+document.body.appendChild(dl);
+</script>
+</body>
+</html>
